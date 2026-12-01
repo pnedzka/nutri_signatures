@@ -1,8 +1,10 @@
 # CLAUDE.md: kontekst projektu
 
-Repo `pnedzka/nutri_signatures`. Opis funkcji i wdrożenia jest w `README.md`; zasady wspólne dla aplikacji Nutri Partners są w `CLAUDE.md` repo `pnedzka/nutri_hub` (centrum aplikacji).
+Repo `pnedzka/nutri_signatures`. Opis funkcji i wdrożenia jest w `README.md`; zasady wspólne dla aplikacji Nutri Partners są w `CLAUDE.md` repo `pnedzka/nutri_hub` (Intranet).
 
 Właściciel: Paweł Nędzka. Rozmawiamy po polsku.
+
+**Nazewnictwo (1.12.2026):** `nutri_hub` (https://nutripartners.vercel.app) to **Intranet** (dawniej „centrum aplikacji”); aplikacja na Firebase to **stary intranet**. Link powrotny w belce i stopce to „Intranet”. Nazwy techniczne (`HUB_URL`, `VITE_HUB_URL`) zostają.
 
 ## Środowiska: dev i produkcja (od 18.10.2026)
 
@@ -13,7 +15,7 @@ Wspólne zasady, zmienne, procedura wydań i pułapki są w `CLAUDE.md` repo `pn
 | Gałąź | `main` | `develop` i gałęzie PR-ów |
 | Adres | https://nutri-signatures.vercel.app | https://nutri-signatures-git-develop-nutri-partners.vercel.app (tylko po zalogowaniu do Vercela) |
 | Supabase | `nutri-documentation` (`edzjkumjutffodfpasmf`) | `nutri-dev` (`xmcwvpgtaxlpswxghuqq`), konto testowe `p.nedzka@nutripartners.co` |
-| Zmienne w Vercelu | Production | Preview: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (baza dev), `VITE_HUB_URL` (centrum dev) |
+| Zmienne w Vercelu | Production | Preview: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` (baza dev), `VITE_HUB_URL` (Intranetu dev) |
 
 - Zapisane stopki: tabela `email_signatures` w Supabase (schemat w `db/schema.sql` repo `nutri_documentation`, RLS: admin albo `signatures` w `profiles.apps`), czytana i zapisywana w przeglądarce sesją użytkownika. W dev to baza `nutri-dev`.
 - Stary magazyn Vercel Blob (`BLOB_READ_WRITE_TOKEN`, `TEAM_PASSWORD`) nie jest już używany: lista przeniesiona do tabeli 21.10.2026.
@@ -21,15 +23,15 @@ Wspólne zasady, zmienne, procedura wydań i pułapki są w `CLAUDE.md` repo `pn
 
 ## Dane z profilu (od 21.10.2026)
 
-- Formularz wypełnia się z „My profile” centrum (`src/lib/profile.ts`, kolumny `profiles` i tabela `offices` z `db/schema.sql` repo `nutri_hub`). Bez tych kolumn w bazie (np. przed wydaniem schematu) zapytanie się nie udaje i formularz po prostu zostaje pusty. Wydawać po schemacie centrum.
+- Formularz wypełnia się z „My profile” Intranetu (`src/lib/profile.ts`, kolumny `profiles` i tabela `offices` z `db/schema.sql` repo `nutri_hub`). Bez tych kolumn w bazie (np. przed wydaniem schematu) zapytanie się nie udaje i formularz po prostu zostaje pusty. Wydawać po schemacie Intranetu.
 
 ## Monitorowanie (od 20.10.2026)
 
-- Sentry: `SENTRY_DSN` + `VITE_SENTRY_DSN` w Production i Preview; na serwerze `logError` zamiast `console.error`, handlery API opakowane w `monitored` (`api/_lib/monitoring.ts`). Całość opisuje README centrum, „Monitorowanie i błędy”.
+- Sentry: `SENTRY_DSN` + `VITE_SENTRY_DSN` w Production i Preview; na serwerze `logError` zamiast `console.error`, handlery API opakowane w `monitored` (`api/_lib/monitoring.ts`). Całość opisuje README Intranetu, „Monitorowanie i błędy”.
 
 ## Górna belka i stopka (od 12.11.2026)
 
-- `src/components/AppHeader.tsx` i `src/components/Footer.tsx` to identyczne kopie plików z `nutri_hub` (wspólne dla wszystkich aplikacji). Zmieniać je w `nutri_hub` i kopiować tutaj bez zmian; to, co dotyczy tej aplikacji, idzie w propsach (w `src/App.tsx`). Przycisk „Wyczyść formularz” jest przy tytule strony, nie w belce. Na ekranach logowania stopka jest bez linków. Wersja w stopce w stylu Apple, „Version 26.1” (build tylko w podpowiedzi): numer z roku i `package.json` (podnosić przy każdym wydaniu, zasady w `CLAUDE.md` centrum, „Procedura”) i skrót commita.
+- `src/components/AppHeader.tsx` i `src/components/Footer.tsx` to identyczne kopie plików z `nutri_hub` (wspólne dla wszystkich aplikacji). Zmieniać je w `nutri_hub` i kopiować tutaj bez zmian; to, co dotyczy tej aplikacji, idzie w propsach (w `src/App.tsx`). Przycisk „Wyczyść formularz” jest przy tytule strony, nie w belce. Na ekranach logowania stopka jest bez linków. Wersja w stopce w stylu Apple, „Version 26.1” (build tylko w podpowiedzi): numer z roku i `package.json` (podnosić przy każdym wydaniu, zasady w `CLAUDE.md` Intranetu, „Procedura”) i skrót commita.
 
 ## Praca z repo
 
