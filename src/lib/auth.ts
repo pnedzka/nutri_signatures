@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { Session } from '@supabase/supabase-js';
 import { setMonitoringUser } from './monitoring';
+import { hasAuthenticator, sessionProblem } from './session';
 import { signInViaHub, signOutOfHub, ssoDone, takeSsoToken } from './sso';
 import { APP_ID, supabase } from './supabase';
 
@@ -53,6 +54,11 @@ export const useAuth = create<AuthState>((set) => {
     const apps = Array.isArray(data?.apps) ? (data.apps as string[]) : [];
     const role = data?.role === 'admin' ? 'admin' : 'user';
     const name = typeof data?.full_name === 'string' && data.full_name.trim() ? data.full_name.trim() : null;
+    // Weryfikacja dwuetapowa (13.12.2026): admin samym hasłem nie dostaje listy stopek (baza też jej nie odda).
+    if (sessionProblem(role, hasAuthenticator(session.user), session.access_token)) {
+      set({ status: 'error', email, name, role, error: 'Administratorzy logują się przez Intranet, kodem z aplikacji uwierzytelniającej. Otwórz generator z Intranetu.' });
+      return;
+    }
     set({ status: role === 'admin' || apps.includes(APP_ID) ? 'signedIn' : 'noAccess', email, name, role, error: null });
   }
 

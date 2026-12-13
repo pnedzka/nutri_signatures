@@ -4,6 +4,7 @@
 // only their own row.
 
 import { createClient } from '@supabase/supabase-js';
+import { hasAuthenticator, sessionProblem } from '../../src/lib/session.js';
 import { logError } from './monitoring.js';
 
 const APP_ID = 'signatures';
@@ -34,5 +35,6 @@ export async function checkAccess(request: Request): Promise<Access> {
     return 'session';
   }
   const apps = Array.isArray(profile?.apps) ? (profile.apps as string[]) : [];
+  if (sessionProblem(profile?.role as string | undefined, hasAuthenticator(data.user), token)) return 'forbidden';
   return profile?.role === 'admin' || apps.includes(APP_ID) ? 'ok' : 'forbidden';
 }
