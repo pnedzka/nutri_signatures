@@ -25,6 +25,10 @@ Wspólne zasady, zmienne, procedura wydań i pułapki są w `CLAUDE.md` repo `pn
 
 - Formularz wypełnia się z „My profile” Intranetu (`src/lib/profile.ts`, kolumny `profiles` i tabela `offices` z `db/schema.sql` repo `nutri_hub`). Bez tych kolumn w bazie (np. przed wydaniem schematu) zapytanie się nie udaje i formularz po prostu zostaje pusty. Wydawać po schemacie Intranetu.
 
+## Weryfikacja dwuetapowa (od 13.12.2026)
+
+- Admin albo osoba z aplikacją uwierzytelniającą korzysta z generatora tylko z sesją `aal2` albo otwartą jednorazowym linkiem z Intranetu (`amr` `otp`); po samym haśle z zapasowego formularza widzi komunikat i przycisk do Intranetu (`src/lib/session.ts`, ten sam plik co w neutralizatorze i whoisowner). Listę stopek chroni też baza: `private.can_use_app()` sprawdza `private.session_ok()` (`db/schema.sql` neutralizatora).
+
 ## Monitorowanie (od 20.10.2026)
 
 - Sentry: `SENTRY_DSN` + `VITE_SENTRY_DSN` w Production i Preview; na serwerze `logError` zamiast `console.error`, handlery API opakowane w `monitored` (`api/_lib/monitoring.ts`). Całość opisuje README Intranetu, „Monitorowanie i błędy”.
