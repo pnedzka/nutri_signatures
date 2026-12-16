@@ -2,12 +2,13 @@
 
 > Treść stopki (nagłówki, klauzula, nota eko, certyfikaty) jest po angielsku — Nutri Partners to firma międzynarodowa. Sam generator jest po polsku.
 
-Generator stopek e-mail dla Nutri Partners. Pracownik wpisuje swoje dane (albo wybiera się z listy), wybiera szablon i kopiuje gotową stopkę do Gmaila, Outlooka lub Apple Mail.
+Generator stopek e-mail dla Nutri Partners. Pracownik uzupełnia dane z profilu w Intranecie (albo wpisuje je sam), wybiera szablon i kopiuje gotową stopkę do Gmaila, Outlooka lub Apple Mail.
 
 ## Funkcje
 
 - **logowanie wspólnym kontem Nutri Partners** (Supabase neutralizatora); wejdą administratorzy i osoby z uprawnieniem `signatures` w `profiles.apps`. Konta, reset hasła i uprawnienia są w Intranecie (https://nutripartners.vercel.app → User management); bez dostępu widać komunikat i przycisk „Intranet”
-- **dane z profilu w Intranecie** (od 21.10.2026): pusty formularz wypełnia się danymi z „My profile” w Intranecie (imię i nazwisko, stanowisko, dział, telefony, e-mail logowania, LinkedIn, adres biura z listy biur); przycisk „Uzupełnij z mojego profilu” robi to na żądanie. Dane czyta przeglądarka jako zalogowana osoba (`src/lib/profile.ts`: własny wiersz `profiles` i tabela `offices`). Zdjęcia z profilu nie są używane, bo stopka potrzebuje publicznego linku
+- **dane z profilu w Intranecie** (od 21.10.2026): pusty formularz wypełnia się danymi z „My profile” w Intranecie (imię i nazwisko, stanowisko, dział, telefony, e-mail logowania, LinkedIn, adres biura z listy biur, zdjęcie); przycisk „Uzupełnij z mojego profilu” robi to na żądanie. Dane czyta przeglądarka jako zalogowana osoba (`src/lib/profile.ts`: własny wiersz `profiles` i tabela `offices`)
+- **zdjęcie z profilu** (od 16.12.2026): link do zdjęcia w Intranecie wygasa po dobie, więc generator robi jego kopię w publicznym buckecie Supabase `signature-photos` (`<id osoby>/<skrót>.jpg`, kwadrat 168 px zapisany jako 192 DPI, czyli 84 px także w odpowiedziach w Outlooku) i stopka linkuje do niej (`src/lib/signaturePhoto.ts`). Nowe zdjęcie w profilu = nowy plik, a wysłane maile zachowują stare. Bucket i polityki (każdy zapisuje tylko swój folder) są w `db/schema.sql` repo `nutri_hub`, migracja `hub_signature_photos`
 
 - 3 szablony: **Nowoczesna**, **Minimalistyczna**, **Baner**
 - ikony przy telefonie, e-mailu, stronie i adresie (albo litery — do wyboru)
@@ -20,26 +21,9 @@ Generator stopek e-mail dla Nutri Partners. Pracownik wpisuje swoje dane (albo w
 - instrukcje dla Gmaila, Outlooka (nowy, web, klasyczny) i Apple Mail
 - dane z formularza zapamiętywane w przeglądarce
 - logo i przycisk „Intranet” w nagłówku prowadzą do Intranetu Nutri Partners (https://nutripartners.vercel.app, zmienna `VITE_HUB_URL`)
-- **zapisane stopki**: zapis wielu stopek pod własnymi nazwami, ponowne otwieranie do edycji („Zapisz zmiany” / „Zapisz jako nową”), usuwanie; eksport i import pliku `.json`; po skonfigurowaniu bazy (niżej) lista jest wspólna dla całego zespołu i chroniona hasłem, bez niej zapis jest lokalny, w `localStorage`
+- **zapisane stopki**: zapis wielu stopek pod własnymi nazwami, ponowne otwieranie do edycji („Zapisz zmiany” / „Zapisz jako nową”), usuwanie; eksport i import pliku `.json`; po skonfigurowaniu bazy (niżej) lista jest wspólna dla całego zespołu (tabela `email_signatures` w Supabase), bez niej zapis jest lokalny, w `localStorage`
 
 Stopka jest zbudowana na tabelach i stylach inline (bez SVG i webfontów), dzięki czemu wygląda tak samo w Gmailu, Outlooku i Apple Mail.
-
-## Lista pracowników
-
-Plik `src/lib/employees.ts`. Każdy wpis to jedna osoba:
-
-```ts
-{
-  fullName: 'Jan Kowalski',
-  position: 'Key Account Manager',
-  department: 'Sprzedaż',
-  email: 'j.kowalski@nutripartners.co',
-  phone: '+48 500 000 000',
-  photoUrl: 'https://…/jan-kowalski.jpg',
-},
-```
-
-Gdy lista nie jest pusta, na górze formularza pojawia się pole „Pracownik” — wybranie osoby wypełnia dane i zdjęcie.
 
 ## Certyfikaty
 
@@ -56,7 +40,7 @@ To własne, neutralne odznaki w stylu Nutri Partners — nie oficjalne znaki (un
 Odbiorca pobiera grafiki z sieci przy otwarciu maila, więc linki muszą być **publiczne**.
 
 - **Logo** — `public/logo.png`, 300×58 px (2×) z metadanymi 192 DPI, wyświetlane jako 150×29 px. Podwójna rozdzielczość daje ostre logo na ekranach Retina; 192 DPI sprawia, że Outlook, który w odpowiedziach i przekazanych mailach gubi wymiary obrazka, nadal pokazuje je jako 150×29. Nie wstawiaj większego pliku — rozjechałby się w odpowiedziach. Domyślnie ładowane z adresu, pod którym działa generator (`https://<adres>/logo.png`). Inny adres: zmienna środowiskowa `VITE_EMAIL_LOGO_URL`.
-- **Zdjęcia** — kwadratowe, najlepiej 84×84 px, z tego samego powodu.
+- **Zdjęcia** — z profilu w Intranecie (wyżej); wklejany ręcznie link: kwadrat, najlepiej 84×84 px, z tego samego powodu.
 - **Ikony kontaktowe** — `public/icons/*.png` (telefon, komórka, e-mail, www, adres), białe, pliki 24×24 px (192 DPI) wyświetlane jako 12×12 px, wstawiane w koło w kolorze akcentu, więc jeden zestaw pasuje do każdego koloru. Gdy program pocztowy blokuje obrazki, w kole widać literę (T / M / E / W / A). Ikony można wyłączyć w generatorze („Ikony przy danych kontaktowych”).
 - Logo i ikony ładują się domyślnie z adresu, pod którym działa generator. Inny host dla wszystkich grafik: `VITE_EMAIL_ASSETS_URL` (np. `https://nutri-signatures.vercel.app`); samo logo: `VITE_EMAIL_LOGO_URL`.
 
