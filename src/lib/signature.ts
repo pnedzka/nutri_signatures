@@ -190,7 +190,7 @@ function iconImg(name: string, alt: string, layout = 'vertical-align:middle;'): 
 function circle(size: number, color: string, content: string): string {
   return (
     `<table ${TABLE}><tr><td width="${size}" height="${size}" align="center" bgcolor="${color}" ` +
-    `style="border-radius:50%;line-height:0;">${content}</td></tr></table>`
+    `style="border-radius:50%;line-height:0;min-width:${size}px;">${content}</td></tr></table>`
   );
 }
 
@@ -272,7 +272,7 @@ function pair(left: string, right: string, gap: number, rightAlign = false): str
   );
 }
 
-/** Logo with the certificates next to it; on narrow screens the certificates stack beside the logo. */
+/** Logo with the certificates next to it, both badges in one row. */
 function logoAndCerts(data: SignatureData): string {
   const certs = certBadges(data);
   if (!data.showLogo) return certs;
@@ -331,10 +331,14 @@ function darken(hex: string, amount: number): string {
   return `#${[16, 8, 0].map((sh) => ch(sh).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
 }
 
-/** Certificate pills; onColor = drawn on the accent bar (Baner), with a white outline and text. */
+/**
+ * Certificate pills side by side in one table row; onColor = drawn on the accent bar (Baner), with a white outline
+ * and text. Table cells, not floats: in the shrink-to-fit cell next to the logo floated pills stacked one under the
+ * other in Gmail and Apple Mail.
+ */
 function certBadges(data: SignatureData, onColor = false): string {
   if (!data.showCerts || CERTIFICATES.length === 0) return '';
-  return CERTIFICATES.map((c) => {
+  const cells = CERTIFICATES.map((c, i) => {
     const fill = c.color ?? (onColor ? darken(data.accent, 0.3) : data.accent);
     const text = onColor ? '#FFFFFF' : BODY;
     // Links sit inside the cells: Apple Mail rewrites an <a> wrapped around a table into bare, blue links.
@@ -343,10 +347,12 @@ function certBadges(data: SignatureData, onColor = false): string {
     const pill =
       `<table ${TABLE} style="border-collapse:separate;border:1px solid ${onColor ? '#FFFFFF' : BORDER};border-radius:999px;"${onColor ? '' : ' bgcolor="#FFFFFF"'}><tr>` +
       `<td style="padding:3px 0 3px 3px;">${circle(18, fill, linked(iconImg(c.icon, '')))}</td>` +
-      `<td style="${textStyle(11, 14, text, 'padding:3px 10px 3px 6px;font-weight:bold;')}">${linked(link(c.label, href, text))}</td>` +
+      `<td style="${textStyle(11, 14, text, 'padding:3px 10px 3px 6px;font-weight:bold;white-space:nowrap;')}">${linked(link(c.label, href, text))}</td>` +
       `</tr></table>`;
-    return floatBlock('left', pill, onColor ? '3px 0 3px 6px' : '3px 6px 3px 0');
+    const gap = onColor || i > 0 ? 6 : 0;
+    return `<td valign="middle" style="padding:3px 0 3px ${gap}px;">${pill}</td>`;
   }).join('');
+  return `<table ${TABLE}><tr>${cells}</tr></table>`;
 }
 
 // White glyph (2× file shown at 12×12 px, 192 DPI like the logo) on a circle in the accent colour, so one icon set
@@ -489,7 +495,7 @@ function bannerTemplate(data: SignatureData): string {
     (data.showCerts
       ? pair(
           `<span style="${textStyle(12, 28, '#FFFFFF')}">${website}</span>`,
-          // The plain table takes the cell's right alignment; the pills float left inside it to keep their order.
+          // The plain table takes the cell's right alignment; the pills sit in one row inside it.
           `<table ${TABLE}><tr><td>${certBadges(data, true)}</td></tr></table>`,
           12,
           true
