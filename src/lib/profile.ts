@@ -1,9 +1,10 @@
 // The signed-in person's profile from the Nutri Partners hub (My profile): name, job title, department, phones,
-// LinkedIn and the address of their office. Read straight from Supabase as the user (row level security returns
+// LinkedIn, the address of their office and the profile photo (a public copy, lib/signaturePhoto.ts). Read straight from Supabase as the user (row level security returns
 // only their own row; offices are readable by everyone signed in). The login e-mail is the company e-mail.
 
 import type { SignatureData } from './signature';
 import { supabase } from './supabase';
+import { signaturePhotoUrl } from './signaturePhoto';
 
 interface ProfileRow {
   full_name: string | null;
@@ -29,6 +30,8 @@ export async function profileFields(): Promise<Partial<SignatureData> | null> {
   // Before the profile columns exist (or without a row) the generator simply starts empty.
   if (error || !data) return null;
   const office = Array.isArray(data.office) ? data.office[0] : data.office;
+  // Without a profile photo (or if the copy cannot be made) the photo field is left as it is.
+  const photoUrl = await signaturePhotoUrl(supabase, user.id).catch(() => null);
   const fields: Partial<SignatureData> = {
     fullName: data.full_name ?? '',
     position: data.job_title ?? '',
@@ -39,6 +42,7 @@ export async function profileFields(): Promise<Partial<SignatureData> | null> {
     // Without a personal profile the icon keeps leading to the company page (the default).
     linkedin: data.linkedin_url ?? '',
     address: office?.address ?? '',
+    photoUrl: photoUrl ?? '',
   };
   return Object.fromEntries(Object.entries(fields).filter(([, value]) => String(value).trim())) as Partial<SignatureData>;
 }

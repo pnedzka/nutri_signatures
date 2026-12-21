@@ -1,13 +1,14 @@
 {
   "name": "nutri-signatures",
   "private": true,
-  "version": "26.1.1",
+  "version": "26.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "dependencies": {
     "@sentry/node": "^11.8.0",
@@ -32,6 +33,7 @@
     "tailwindcss": "^4.2.2",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.58.2",
-    "vite": "^8.0.9"
+    "vite": "^8.0.9",
+    "vitest": "^5.1.2"
   }
 }

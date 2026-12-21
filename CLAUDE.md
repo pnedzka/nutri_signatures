@@ -25,6 +25,8 @@ Wspólne zasady, zmienne, procedura wydań i pułapki są w `CLAUDE.md` repo `pn
 
 - Formularz wypełnia się z „My profile” Intranetu (`src/lib/profile.ts`, kolumny `profiles` i tabela `offices` z `db/schema.sql` repo `nutri_hub`). Bez tych kolumn w bazie (np. przed wydaniem schematu) zapytanie się nie udaje i formularz po prostu zostaje pusty. Wydawać po schemacie Intranetu.
 
+- Zdjęcie (od 16.12.2026): publiczna kopia zdjęcia z profilu w buckecie `signature-photos` (`src/lib/signaturePhoto.ts`; bucket i polityki w `db/schema.sql` repo `nutri_hub`, migracja `hub_signature_photos`). Sekcja „Pracownik” z listą w kodzie usunięta 16.12.2026 (decyzja właściciela).
+
 ## Weryfikacja dwuetapowa (od 13.12.2026)
 
 - Admin albo osoba z aplikacją uwierzytelniającą korzysta z generatora tylko z sesją `aal2` albo otwartą jednorazowym linkiem z Intranetu (`amr` `otp`); po samym haśle z zapasowego formularza widzi komunikat i przycisk do Intranetu (`src/lib/session.ts`, ten sam plik co w neutralizatorze i whoisowner). Listę stopek chroni też baza: `private.can_use_app()` sprawdza `private.session_ok()` (`db/schema.sql` neutralizatora).
@@ -39,6 +41,7 @@ Wspólne zasady, zmienne, procedura wydań i pułapki są w `CLAUDE.md` repo `pn
 
 ## Praca z repo
 
+- `npm test` (vitest: układ stopki, odznaki w jednym wierszu, escapowanie, zdjęcie), `npm run lint`, `npm run build`. Wszystko musi przejść przed pushem.
 - PR-y idą do `develop` (squash). Na produkcję tylko na polecenie właściciela, zob. „Środowiska” wyżej.
 - **Code review automatyczne** (od 20.10.2026): `.github/workflows/claude-code-review.yml` (GitHub Actions, `anthropics/claude-code-action`, plugin `code-review`) komentuje PR raz, gdy powstaje jako gotowy albo przestaje być szkicem (Ready for review), bez ponownego review po kolejnych pushach (ponowne review: oznaczyć PR jako szkic i znów Ready for review); model Claude Sonnet 5.5 (jak w Intranecie, od 14.12.2026); nie blokuje scalania. PR-y wydań (`develop` → `main`) i synchronizacji (`main` → `develop`) pomija. Potrzebuje sekretu repo `ANTHROPIC_API_KEY` (GitHub → Settings → Secrets and variables → Actions, wpisuje właściciel; wymieniony 14.12.2026, bo stary był nieważny: review kończyło się po 0,1 s) i aplikacji Claude na GitHubie. Plugin potrzebuje w `--allowedTools` poleceń `gh pr view/diff/comment` (bez nich kończy się bez komentarza). Akcja działa tylko wtedy, gdy plik workflow jest identyczny na `main` (domyślna gałąź), więc jego zmiany wprowadza się na `main`. Przed scaleniem PR-a poczekać na komentarz `claude[bot]`.
 - Sandbox Claude Code nie łączy się z supabase.co ani *.vercel.app. Używaj narzędzi MCP: Supabase, Vercel.

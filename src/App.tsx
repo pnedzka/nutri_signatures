@@ -17,7 +17,6 @@ import {
   TriangleAlert,
   User as UserIcon,
   UserCheck,
-  Users,
 } from 'lucide-react';
 import { useSignatureStore } from './lib/store';
 import { Card, CardBody, CardHeader } from './components/Card';
@@ -51,7 +50,6 @@ import {
   type SignatureData,
   type SignatureTemplate,
 } from './lib/signature';
-import { EMPLOYEES, type Employee } from './lib/employees';
 
 function defaults(): SignatureData {
   return {
@@ -87,20 +85,6 @@ const SAMPLE: Partial<SignatureData> = {
   phone: '+48 500 000 000',
   email: 'j.kowalski@nutripartners.co',
 };
-
-function employeeFields(e: Employee): Partial<SignatureData> {
-  return {
-    fullName: e.fullName,
-    position: e.position,
-    department: e.department ?? '',
-    email: e.email,
-    phone: e.phone ?? '',
-    mobile: e.mobile ?? '',
-    ...(e.linkedin ? { linkedin: e.linkedin } : {}),
-    address: e.address ?? '',
-    photoUrl: e.photoUrl ?? '',
-  };
-}
 
 async function copyRichText(html: string, text: string) {
   if (navigator.clipboard && typeof ClipboardItem !== 'undefined') {
@@ -276,7 +260,7 @@ export default function App() {
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [guide, setGuide] = useState(instructions[0].id);
   const [copied, setCopied] = useState<'rich' | 'html' | null>(null);
-  // The person's details from My profile in the hub; an empty form is filled with them on start.
+  // The person's details from My profile in the Intranet; an empty form is filled with them on start.
   const [profile, setProfile] = useState<Partial<SignatureData> | null>(null);
   useEffect(() => {
     void profileFields().then((fields) => {
@@ -292,7 +276,6 @@ export default function App() {
   const html = useMemo(() => buildSignatureHtml(data), [data]);
   const tooLong = html.length > SIGNATURE_LIMIT;
   const previewHtml = useMemo(() => buildSignatureHtml(previewData), [previewData]);
-  const selectedEmployee = EMPLOYEES.findIndex((e) => e.email.toLowerCase() === data.email.trim().toLowerCase());
 
   const localImage = [
     data.showLogo ? data.logoUrl : '',
@@ -353,12 +336,7 @@ export default function App() {
   const handleFillFromProfile = () => {
     if (!profile) return;
     update(profile);
-    toast.success('Uzupełniono z profilu', 'Dane pochodzą z „My profile” w centrum aplikacji.');
-  };
-
-  const handleSelectEmployee = (index: number) => {
-    if (index < 0) return;
-    update(employeeFields(EMPLOYEES[index]));
+    toast.success('Uzupełniono z profilu', 'Dane i zdjęcie pochodzą z „My profile” w Intranecie.');
   };
 
   const activeGuide = instructions.find((i) => i.id === guide) ?? instructions[0];
@@ -400,30 +378,6 @@ export default function App() {
               }
             />
 
-            {EMPLOYEES.length > 0 && (
-              <Section icon={<Users size={16} />} title="Pracownik">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="sig-employee" className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    Wybierz z listy
-                  </label>
-                  <select
-                    id="sig-employee"
-                    value={selectedEmployee}
-                    onChange={(e) => handleSelectEmployee(Number(e.target.value))}
-                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#CC1F1F] focus:border-transparent"
-                  >
-                    <option value={-1}>— wpisz dane ręcznie —</option>
-                    {EMPLOYEES.map((e, i) => (
-                      <option key={e.email} value={i}>
-                        {e.fullName} · {e.position}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <p className="text-xs text-gray-500 -mt-2">Dane i zdjęcie wypełnią się automatycznie. Możesz je potem poprawić.</p>
-              </Section>
-            )}
-
             <Section icon={<UserIcon size={16} />} title="Dane osobowe">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <Button variant="secondary" size="sm" onClick={handleFillFromProfile} disabled={!profile} className="min-h-11 sm:min-h-0">
@@ -431,7 +385,7 @@ export default function App() {
                   Uzupełnij z mojego profilu
                 </Button>
                 <a href={`${HUB_URL}/profile`} className="text-xs text-gray-500 hover:text-[#CC1F1F] underline underline-offset-2">
-                  Zmień dane w profilu w centrum
+                  Zmień dane i zdjęcie w Intranecie
                 </a>
               </div>
               <Input id="sig-name" label="Imię i nazwisko" placeholder="Jan Kowalski" {...field('fullName')} />
@@ -469,7 +423,7 @@ export default function App() {
                 </div>
               </div>
               <p className="text-xs text-gray-500 -mt-2">
-                Publiczny link do kwadratowego zdjęcia, najlepiej 84×84 px (większe potrafią się powiększyć w odpowiedziach w Outlooku). Puste pole = stopka bez zdjęcia.
+                Zdjęcie z „My profile” w Intranecie wstawia się samo (przycisk „Uzupełnij z mojego profilu”). Możesz też wkleić publiczny link do kwadratowego zdjęcia 84×84 px. Puste pole = stopka bez zdjęcia.
               </p>
             </Section>
 
