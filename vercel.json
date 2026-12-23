@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "redirects": [
+    {
+      "source": "/((?!icons/|logo\\.png$|logo-app\\.png$|favicon\\.|apple-touch-icon\\.png$).*)",
+      "destination": "https://nutripartners.vercel.app/profile",
+      "permanent": false
+    }
+  ]
+}
